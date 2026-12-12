@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>苔湾小记 · 匿名试玩反馈</title>
+<style>
+:root{color-scheme:light;--green:#16493e;--ink:#172e29;--line:#c3d0c0;--paper:#fbf9f0}*{box-sizing:border-box}
+body{margin:0;background:#e9eee5;color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:740px;margin:0 auto;padding:clamp(20px,5vw,52px)} header{margin:0 0 24px}
+h1{font-size:clamp(26px,5vw,44px);line-height:1.15;letter-spacing:-.035em;margin:0 0 12px}
+p{margin:0 0 10px}fieldset{margin:0 0 14px;padding:14px 18px 18px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+legend{font-weight:750;padding:0 7px}label{display:block;margin:6px 0}label.choice{display:inline-flex;gap:6px;margin-right:14px}
+textarea,select,input[type=number]{background:white;border:1px solid #87978a;border-radius:7px;padding:9px;color:inherit;font:inherit;width:100%;margin:2px 0 4px}textarea{min-height:84px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+button{border:1px solid var(--green);border-radius:8px;background:var(--green);color:white;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+button.light{background:transparent;color:var(--green);margin-right:5px}
+:focus-visible{outline:2px solid #976224;outline-offset:3px}small{display:block;color:#45574f}#output{margin-top:20px}#summary{min-height:140px}
+</style>
+</head>
+<body><main>
+<header><h1>苔湾小记 · 匿名试玩反馈</h1><p>约两分钟。不用注册。请按实际体验填写，打不开游戏也可以反馈。</p><small>此页面在本机生成答卷。请勿填写姓名、联系方式或其他个人信息。完成后可把文本发回邀请你试玩的人。</small></header>
+<form id="survey">
+<fieldset><legend>你能独立进入游戏吗？</legend>
+<label class="choice"><input required type="radio" name="start" value="可以">可以</label>
+<label class="choice"><input type="radio" name="start" value="需要帮助">需要帮助</label>
+<label class="choice"><input type="radio" name="start" value="未能进入">未能进入</label>
+<label for="minutes">第一次玩了约多少分钟？</label><input id="minutes" name="minutes" required type="number" min="0" max="1440" step="1" inputmode="numeric">
+<small>未进入或刚开始就退出可填 0。不确定时填大致时长。</small>
+</fieldset>
+<fieldset><legend>最早什么时候感到困惑或无聊？</legend>
+<label for="moment">可写地点、操作或第几分钟</label><textarea id="moment" name="moment" maxlength="400" placeholder="例如：第 4 分钟在海岸，不知道潮路何时会打开。也可填「没有」。"></textarea>
+<label for="return">有机会的话，你愿意再玩吗？</label>
+<select id="return" name="return" required><option value="">请选择</option><option>愿意</option><option>也许</option><option>不愿意</option><option>未体验，无法判断</option></select>
+</fieldset>
+<fieldset><legend>你的感受</legend><div class="grid" id="ratings"></div></fieldset>
+<fieldset><legend>你愿意付费吗？</legend>
+<label for="pay">假设以后推出完整的正式版，你目前最接近哪个选择？</label>
+<select id="pay" name="pay" required><option value="">请选择</option><option>愿意购买</option><option>先看更多内容再决定</option><option>只会玩免费版</option><option>不会购买</option><option>未体验，无法判断</option></select>
+<label for="budget">你愿意支付的最高人民币金额（选填）</label><input id="budget" name="max_cny" type="number" min="0" max="10000" step="0.01" inputmode="decimal">
+<small>开放填写。0 表示免费才会玩。这一项只用于调研。</small>
+</fieldset>
+<button type="submit">生成答卷</button>
+</form>
+<section id="output" hidden><label for="summary">匿名答卷</label><textarea readonly id="summary"></textarea>
+<button type="button" class="light" id="copy">复制文本</button><button type="button" class="light" id="download">保存文本</button><p role="status" id="status"></p></section>
+</main><script>
+const fields={start:'独立开始游戏',minutes:'首次试玩分钟',moment:'最早困惑或无聊的位置',return:'愿意再玩',art:'画面',music:'音乐',game:'玩法',pay:'付费意愿',max_cny:'最高人民币金额'};
+for(const key of ['art','music','game']){
+ const label=document.createElement('label');
+ label.textContent=fields[key]+'（1–5）';
+ const select=document.createElement('select');select.name=key;
+ for(const value of ['','1','2','3','4','5','未体验']){
+ const op=document.createElement('option');op.value=value;op.textContent=value||'选填';select.append(op);}
+ label.append(select);document.querySelector('#ratings').append(label);
+}
+const form=document.querySelector('#survey'),summary=document.querySelector('#summary'),section=document.querySelector('#output'),status=document.querySelector('#status');
+form.addEventListener('submit',event=>{
+ event.preventDefault();
+ const data=new FormData(form);
+ summary.value=['苔湾小记 RC5.4 匿名试玩反馈',...Object.entries(fields).map(([k,v])=>v+'：'+(String(data.get(k)??'').trim()||'未填'))].join('\n');
+ section.hidden=false;status.textContent='答卷已在当前页面生成。';summary.focus();
+});
+document.querySelector('#copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(summary.value);status.textContent='已复制。';}
+ catch{summary.focus();summary.select();status.textContent='请使用系统复制快捷键。';}
+};
+document.querySelector('#download').onclick=()=>{
+ const link=document.createElement('a');const url=URL.createObjectURL(new Blob([summary.value+'\n'],{type:'text/plain;charset=utf-8'}));
+ link.href=url;link.download='Mossbay-RC5.4-feedback.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+</script></body></html>

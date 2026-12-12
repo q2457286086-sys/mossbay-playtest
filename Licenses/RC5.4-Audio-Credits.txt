@@ -1,0 +1,7 @@
+苔湾小记 · Mossbay RC5.4 音频权利说明
+
+5 首背景音乐与 3 段短旋律沿用 RC5.3 的原创音符事件、旋律、节奏与编排。
+RC5.4 使用 Frank Wen 的 FluidR3 GM 3.1（MIT）重新渲染全部 8 段成品。
+来源为 Debian fluid-soundfont-gm 3.1-5.3。完整上游署名与许可见 FluidR3-GM-LICENSE.txt。
+音色库只在离线渲染时使用。发行内容使用 Ogg Vorbis 渲染输出，不附 SF2。
+5 段环境音与 20 个交互及点缀音效沿用项目原创合成，具体来源和 SHA-256 见音频清单。
