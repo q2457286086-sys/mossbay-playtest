@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>渡劫 · 验证版</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #0d1117; color: #e6edf3; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 12px; }
+  h1 { font-size: 28px; letter-spacing: 6px; margin: 8px 0 2px; color: #f0c75e; }
+  .sub { font-size: 12px; color: #8b949e; margin-bottom: 10px; }
+  .panel { width: 100%; max-width: 460px; background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .stat { text-align: center; flex: 1; }
+  .stat .v { font-size: 20px; font-weight: 700; }
+  .stat .k { font-size: 11px; color: #8b949e; margin-top: 2px; }
+  .big { font-size: 44px; font-weight: 800; color: #f0c75e; text-align: center; line-height: 1.1; }
+  .biglabel { text-align: center; font-size: 12px; color: #8b949e; }
+  .pot { font-size: 22px; font-weight: 700; color: #7ee787; text-align: center; margin-top: 4px; }
+  .risk { text-align: center; font-size: 15px; margin-top: 8px; }
+  .risk b { color: #ff7b72; font-size: 18px; }
+  .bar { height: 8px; background: #21262d; border-radius: 4px; overflow: hidden; margin-top: 8px; }
+  .bar > div { height: 100%; background: linear-gradient(90deg,#7ee787,#f0c75e,#ff7b72); transition: width .3s; }
+  .cardzone { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; min-height: 74px; margin: 10px 0; }
+  .card { width: 52px; height: 70px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; animation: flip .35s ease; border: 1px solid #30363d; background: #1c2333; }
+  .card small { font-size: 10px; font-weight: 400; color: #8b949e; }
+  .card.thunder { background: #3d1a1a; border-color: #ff7b72; color: #ff7b72; }
+  .card.peek { outline: 2px dashed #f0c75e; }
+  @keyframes flip { from { transform: rotateY(90deg) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 0%,100%{transform:none} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+  button { border: none; border-radius: 10px; padding: 14px 10px; font-size: 16px; font-weight: 700; cursor: pointer; color: #0d1117; }
+  button:disabled { opacity: .35; cursor: default; }
+  .btn-draw { background: #f0c75e; flex: 1.4; }
+  .btn-cash { background: #7ee787; flex: 1; }
+  .tools { display: flex; gap: 8px; margin-top: 8px; }
+  .tools button { background: #21262d; color: #e6edf3; font-size: 13px; padding: 10px 6px; flex: 1; border: 1px solid #30363d; }
+  .msg { text-align: center; min-height: 22px; font-size: 14px; color: #c9d1d9; margin: 6px 0; }
+  .shop { display: none; }
+  .shop .opts { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .shop button { background: #21262d; color: #e6edf3; border: 1px solid #f0c75e; text-align: left; font-size: 14px; }
+  .shop button b { color: #f0c75e; }
+  .logbtn { background: none; border: 1px solid #30363d; color: #8b949e; font-size: 12px; padding: 8px 12px; }
+  .hearts { font-size: 16px; letter-spacing: 2px; }
+  .rules { font-size: 12px; color: #8b949e; line-height: 1.7; }
+  .rules b { color: #c9d1d9; }
+</style>
+</head>
+<body>
+<h1>渡 劫</h1>
+<div class="sub">抽袋贪婪博弈 · 验证版 v0.1</div>
+
+<div class="panel">
+  <div class="row">
+    <div class="stat"><div class="v" id="level">1</div><div class="k">第几劫（关）</div></div>
+    <div class="stat"><div class="v" id="banked">0</div><div class="k">本关累计 / 目标 <span id="target">300</span></div></div>
+    <div class="stat"><div class="v hearts" id="attempts">⚡⚡⚡</div><div class="k">剩余尝试</div></div>
+  </div>
+  <div class="bar"><div id="prog" style="width:0%"></div></div>
+</div>
+
+<div class="panel" id="stage">
+  <div class="biglabel">当前倍率</div>
+  <div class="big" id="mult">×1.0</div>
+  <div class="pot" id="pot">现在收功可得 10 分</div>
+  <div class="risk">下一抽爆概率 <b id="riskpct">20%</b>（袋中 <span id="baginfo">20 张 · 雷 4</span>）</div>
+  <div class="cardzone" id="cards"></div>
+  <div class="msg" id="msg">抽牌涨倍率，抽到雷牌本轮清零。随时可以收功落袋。</div>
+  <div class="row">
+    <button class="btn-draw" id="draw">抽一张</button>
+    <button class="btn-cash" id="cash">收功落袋</button>
+  </div>
+  <div class="tools">
+    <button id="peek">👁 透视下一张 (<span id="peekn">1</span>)</button>
+    <button id="dispel">🧹 驱雷 (<span id="dispeln">1</span>)</button>
+    <button id="shuffle">🔀 重洗 (<span id="shufflen">1</span>)</button>
+  </div>
+</div>
+
+<div class="panel shop" id="shop">
+  <div class="biglabel" style="font-size:15px;color:#f0c75e">过关！选一个强化</div>
+  <div class="opts" id="shopopts"></div>
+</div>
+
+<div class="panel">
+  <div class="row">
+    <div class="stat"><div class="v" id="total">0</div><div class="k">总分</div></div>
+    <div class="stat"><div class="v" id="games">0</div><div class="k">已打局数</div></div>
+    <div class="stat"><div class="v" id="busts">0</div><div class="k">爆掉次数</div></div>
+  </div>
+  <div style="text-align:center;margin-top:10px">
+    <button class="logbtn" id="exportlog">导出试玩日志（发给开发者）</button>
+    <button class="logbtn" id="restart">重开一局</button>
+  </div>
+</div>
+
+<div class="panel rules">
+  <b>规则</b>：袋里有灵气牌和雷牌。每抽一张灵气牌倍率上涨，抽到雷牌本轮未收的收益清零并消耗一次尝试。点「收功落袋」把当前分数入账（也消耗一次尝试）。每关 3 次尝试，累计达到目标过关。透视/驱雷/重洗每关限次，用来改变风险。过关后三选一强化，强化会改规则。连过 5 关即通关。
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const LEVELS = [
+  { target: 300,  thunder: 4 },
+  { target: 650,  thunder: 5 },
+  { target: 1100, thunder: 5 },
+  { target: 1700, thunder: 6 },
+  { target: 2600, thunder: 7 },
+];
+const UPGRADES = [
+  { id:'peek',    name:'天眼',     desc:'每关透视次数 +1', apply:s=>s.peekMax++ },
+  { id:'dispel',  name:'驱雷诀',   desc:'每关驱雷次数 +1', apply:s=>s.dispelMax++ },
+  { id:'shuffle', name:'洗髓',     desc:'每关重洗次数 +1', apply:s=>s.shuffleMax++ },
+  { id:'shield',  name:'护体罡气', desc:'爆掉时保留一半未结算收益', apply:s=>s.shield=true },
+  { id:'base',    name:'聚灵阵',   desc:'基础分 +5（每轮收益更高）', apply:s=>s.base+=5 },
+  { id:'start',   name:'先天道体', desc:'每轮初始倍率 +0.5', apply:s=>s.startMult+=0.5 },
+  { id:'less',    name:'避雷针',   desc:'每关雷牌 -1', apply:s=>s.thunderCut++ },
+  { id:'streak',  name:'连珠',     desc:'连抽 3 张灵气，额外 +1.0 倍率', apply:s=>s.streak=true },
+];
+
+let S, log = [];
+function newGame() {
+  S = { level:1, banked:0, attempts:3, total:0, games:0, busts:0,
+        peekMax:1, dispelMax:1, shuffleMax:1, shield:false, base:10, startMult:1, thunderCut:0, streak:false };
+  log = [];
+  startLevel();
+}
+function buildBag() {
+  const th = Math.max(2, LEVELS[S.level-1].thunder - S.thunderCut);
+  const bag = [];
+  for (let i=0;i<th;i++) bag.push({t:'thunder'});
+  const vals = [0.2,0.2,0.2,0.2,0.2,0.5,0.5,0.5,0.5,0.5,1,1,1,1,2,2];
+  vals.forEach(v=>bag.push({t:'qi', v}));
+  shuffleArr(bag);
+  return bag;
+}
+function shuffleArr(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } }
+let bag, mult, streakCount, peeked, toolsLeft, roundActive;
+function startLevel() {
+  S.banked = 0; S.attempts = 3;
+  toolsLeft = { peek:S.peekMax, dispel:S.dispelMax, shuffle:S.shuffleMax };
+  $('shop').style.display='none';
+  startRound();
+  render();
+}
+function startRound() {
+  bag = buildBag(); mult = S.startMult; streakCount = 0; peeked = null; roundActive = true;
+  $('cards').innerHTML = '';
+  $('msg').textContent = '新一轮：抽牌涨倍率，或直接收功。';
+  log.push({e:'round_start', level:S.level, attempts:S.attempts, banked:S.banked, t:Date.now()});
+  render();
+}
+function thunders(){ return bag.filter(c=>c.t==='thunder').length; }
+function risk(){ return bag.length? thunders()/bag.length : 0; }
+function pot(){ return Math.round(S.base * mult); }
+function render() {
+  $('level').textContent = S.level;
+  $('banked').textContent = S.banked;
+  $('target').textContent = LEVELS[S.level-1].target;
+  $('attempts').textContent = '⚡'.repeat(S.attempts) + '·'.repeat(3-S.attempts);
+  $('prog').style.width = Math.min(100, S.banked/LEVELS[S.level-1].target*100)+'%';
+  $('mult').textContent = '×' + mult.toFixed(1);
+  $('pot').textContent = '现在收功可得 ' + pot() + ' 分';
+  $('riskpct').textContent = Math.round(risk()*100)+'%';
+  $('baginfo').textContent = bag.length + ' 张 · 雷 ' + thunders();
+  $('peekn').textContent = toolsLeft.peek; $('dispeln').textContent = toolsLeft.dispel; $('shufflen').textContent = toolsLeft.shuffle;
+  $('peek').disabled = toolsLeft.peek<=0 || !roundActive || !!peeked;
+  $('dispel').disabled = toolsLeft.dispel<=0 || !roundActive || thunders()<=0;
+  $('shuffle').disabled = toolsLeft.shuffle<=0 || !roundActive;
+  $('draw').disabled = !roundActive; $('cash').disabled = !roundActive;
+  $('total').textContent = S.total; $('games').textContent = S.games; $('busts').textContent = S.busts;
+}
+function addCard(html, cls) {
+  const d = document.createElement('div'); d.className='card '+(cls||''); d.innerHTML=html;
+  $('cards').appendChild(d);
+}
+function draw() {
+  if (!roundActive || !bag.length) return;
+  const r = risk();
+  const card = bag.pop(); peeked = null;
+  if (card.t === 'thunder') {
+    addCard('⚡<small>雷牌</small>', 'thunder');
+    $('stage').classList.remove('shake'); void $('stage').offsetWidth; $('stage').classList.add('shake');
+    S.busts++;
+    let kept = 0;
+    if (S.shield) { kept = Math.round(pot()/2); S.banked += kept; S.total += kept; }
+    log.push({e:'bust', risk:r, mult, kept, level:S.level, attemptsLeft:S.attempts-1, t:Date.now()});
+    $('msg').textContent = S.shield ? '💥 爆了！护体罡气保留了一半：+' + kept + ' 分' : '💥 爆了！本轮收益清零。';
+    endAttempt();
+  } else {
+    mult += card.v; streakCount++;
+    let bonus = '';
+    if (S.streak && streakCount % 3 === 0) { mult += 1; bonus = ' 连珠+1.0！'; }
+    addCard('✦<small>+'+card.v.toFixed(1)+'×</small>');
+    log.push({e:'draw', v:card.v, risk:r, mult, level:S.level, t:Date.now()});
+    $('msg').textContent = '灵气 +' + card.v.toFixed(1) + ' 倍率' + bonus + ' 继续还是收功？';
+    if (!bag.length) { $('msg').textContent = '袋子抽空了，自动收功！'; cashOut(true); return; }
+  }
+  render();
+}
+function cashOut(auto) {
+  if (!roundActive) return;
+  const gain = pot();
+  S.banked += gain; S.total += gain;
+  log.push({e:'cash', gain, mult, risk:risk(), level:S.level, attemptsLeft:S.attempts-1, auto:!!auto, t:Date.now()});
+  $('msg').textContent = '✅ 收功落袋 +' + gain + ' 分';
+  endAttempt();
+}
+function endAttempt() {
+  roundActive = false; S.attempts--; render();
+  setTimeout(() => {
+    if (S.banked >= LEVELS[S.level-1].target) {
+      if (S.level >= 5) { gameOver(true); } else { showShop(); }
+    } else if (S.attempts <= 0) {
+      gameOver(false);
+    } else {
+      startRound();
+    }
+  }, 1100);
+}
+function showShop() {
+  $('shop').style.display='block';
+  const opts = [...UPGRADES].sort(()=>Math.random()-.5).slice(0,3);
+  const box = $('shopopts'); box.innerHTML='';
+  opts.forEach(u => {
+    const b = document.createElement('button');
+    b.innerHTML = '<b>'+u.name+'</b> — ' + u.desc;
+    b.onclick = () => {
+      u.apply(S);
+      log.push({e:'upgrade', id:u.id, level:S.level, t:Date.now()});
+      S.level++;
+      $('msg').textContent = '进入第 ' + S.level + ' 劫！';
+      startLevel();
+    };
+    box.appendChild(b);
+  });
+  log.push({e:'level_clear', level:S.level, banked:S.banked, t:Date.now()});
+  render();
+}
+function gameOver(win) {
+  S.games++;
+  log.push({e:'game_over', win, level:S.level, total:S.total, t:Date.now()});
+  $('msg').innerHTML = win
+    ? '🏆 五劫全过，渡劫成功！总分 ' + S.total + '。再来一局？'
+    : '☠️ 第 ' + S.level + ' 劫失败（差 ' + (LEVELS[S.level-1].target - S.banked) + ' 分）。总分 ' + S.total + '。再来一局？';
+  roundActive = false; render();
+  setTimeout(newGameKeepStats, 1600);
+}
+function newGameKeepStats() {
+  const g = S.games, b = S.busts, keepLog = log;
+  newGame(); S.games = g; S.busts = b; log = keepLog;
+  log.push({e:'new_game', t:Date.now()});
+  render();
+}
+$('draw').onclick = draw;
+$('cash').onclick = () => cashOut(false);
+$('peek').onclick = () => {
+  if (toolsLeft.peek<=0 || !bag.length) return;
+  toolsLeft.peek--;
+  peeked = bag[bag.length-1];
+  log.push({e:'peek', next:peeked.t, risk:risk(), t:Date.now()});
+  $('msg').textContent = peeked.t==='thunder' ? '👁 下一张是 ⚡雷牌！收功或驱雷？' : '👁 下一张是灵气牌 +' + peeked.v.toFixed(1) + '，放心抽。';
+  render();
+};
+$('dispel').onclick = () => {
+  if (toolsLeft.dispel<=0) return;
+  const i = bag.findIndex(c=>c.t==='thunder');
+  if (i<0) return;
+  bag.splice(i,1); toolsLeft.dispel--; peeked=null;
+  log.push({e:'dispel', risk:risk(), t:Date.now()});
+  $('msg').textContent = '🧹 驱散一张雷牌，爆概率下降。';
+  render();
+};
+$('shuffle').onclick = () => {
+  if (toolsLeft.shuffle<=0) return;
+  shuffleArr(bag); toolsLeft.shuffle--; peeked=null;
+  log.push({e:'shuffle', risk:risk(), t:Date.now()});
+  $('msg').textContent = '🔀 袋子已重洗。';
+  render();
+};
+$('restart').onclick = () => { log.push({e:'manual_restart', t:Date.now()}); newGameKeepStats(); };
+$('exportlog').onclick = async () => {
+  const text = JSON.stringify({game:'dujie-v0.1', exported:new Date().toISOString(), log}, null, 1);
+  try { await navigator.clipboard.writeText(text); alert('日志已复制，粘贴发给开发者即可。'); }
+  catch(e) { prompt('复制这段日志发给开发者：', text); }
+};
+newGame();
+</script>
+</body>
+</html>
