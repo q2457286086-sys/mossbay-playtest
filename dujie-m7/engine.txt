@@ -1,0 +1,202 @@
+function createGame(D){
+const bit=i=>1<<i, clamp=(x,a,b)=>Math.max(a,Math.min(x,b)), round=Math.round;
+const cards=Object.create(null), digits=Array.from({length:8},(_,i)=>8**i)
+function pattern(key){
+ let t=cards[key];if(t)return t
+ let x=key, counts=[], qty=0,k=0,hi=0,pairs=0
+ for(let i=0;i<8;i++){let n=x%8;x=Math.floor(x/8);counts.push(n);qty+=n;if(i<5){if(n)k++;hi=Math.max(hi,n);if(n>=2)pairs++}}
+ let n=counts[6]+counts[7],type=n===5?7:k===5?6:hi>=4?5:hi===3&&pairs===2?4:qty===5&&counts[0]&&counts[1]&&counts[2]&&counts[3]?3:hi===3?2:hi===2?1:0
+ return cards[key]={key,c:counts,n,type,qty}
+}
+function random(s,m){
+ let v=(s.seed+0x6D2B79F5)|0;s.seed=v
+ v=Math.imul(v^v>>>15,v|1);v^=v+Math.imul(v^v>>>7,v|61)
+ return Math.floor(((v^v>>>14)>>>0)/4294967296*m)
+}
+function shuffle(s,a){for(let i=a.length-1;i;i--){let j=random(s,i+1);[a[i],a[j]]=[a[j],a[i]]}}
+function make(seed,tutor=false){
+ let s={seed,origin:seed,ante:0,gate:0,stage:0,phase:'map',tutorial:tutor?1:0,coins:D.start,deck:D.copies.slice(),values:D.values.slice(),lv:Array(8).fill(0),relics:[],tools:[],debt:0,bonus:0,free:0,half:0,score:0,hand:[],bag:[],sel:[],peak:1,used:0,charge:0,quota:0,verdict:'',direct:0,stats:[0,0,0,0],best:0,offer:[],log:[],last:-1,tip:'',endless:false,history:[],detail:-1}
+ plan(s);return s
+}
+function plan(s){
+ s.phase='map';s.sel=[];s.detail=-1;s.notice='';s.stage=Math.min(7,s.ante)
+ if(!s.gate)s.ruler=random(s,8)
+ s.tag=random(s,4)
+ if(s.tag===2&&s.tools.length>=D.belt)s.tag=0
+ s.boss=s.gate===2?s.ruler:-1
+ s.rank=D.rank[s.stage]
+ s.goal=round(D.targets[s.stage]*D.factors[s.gate]*(s.boss===7?1.5:1)*(s.ante===0?D.first:1)*D.growth**Math.max(0,s.ante-7))
+}
+function advance(s){if(++s.gate===3){s.gate=0;s.ante++}plan(s)}
+function skip(s){
+ if(s.phase!=='map'||s.gate===2||s.tutorial)return
+ if(s.tag===0)s.bonus+=D.tagCoins
+ if(s.tag===1)s.free++
+ if(s.tag===2)s.tools.push(random(s,4))
+ if(s.tag===3)s.half++
+ s.stats[2]++;let t=s.tag;advance(s);s.notice='所得符签  ·  '+D.tags[t]
+}
+function refill(s){while(s.hand.length<D.draw&&s.bag.length)s.hand.push(s.bag.pop())}
+function deal(s){
+ s.phase='play';s.score=0;s.hand=[];s.bag=[];s.sel=[];s.hands=s.boss===4?2:D.hands;s.drops=s.boss===6?0:D.discards
+ s.mask=s.boss===3?0:s.relics.reduce((m,r)=>m|bit(r),0);s.last=-1;s.stored=0;s.spent=0;s.lock=false;s.see=(s.mask&16)?3:0;s.events=[];s.fig=null
+ for(let i=0;i<8;i++)for(let j=0;j<s.deck[i]*(i>=6&&s.boss===1?2:1)+(i===7?s.debt:0);j++)s.bag.push(i)
+ s.added=s.debt;s.debt=0
+ shuffle(s,s.bag)
+ if(s.tutorial){
+  s.hand=[0,0,1,1,1,3,3,7]
+  for(let c of s.hand)s.bag.splice(s.bag.indexOf(c),1)
+ }else refill(s)
+}
+function forecast(s,t,out=null){
+ if(s.boss===0&&t.c[3])t=pattern(t.key-t.c[3]*digits[3])
+ let c=t.c,n=t.n,f=t.type,m=s.mask,r=s.rank,v=s.values,l=s.lv[f],p=D.forms[f],base=p[1]+l*D.levelBase,mul=p[2]+l*D.levelMult+s.stored
+ let face=(v[0]*c[0]+v[1]*c[1]+v[2]*c[2]+v[3]*c[3]+v[4]*c[4]+v[5]*c[5])*r
+ let effect=out&&!out.fast?[]:null
+ if(m&4&&(f===1||f===2||f===4)){base*=2.5;if(effect)effect.push([2,'阵基 ×2.5'])}
+ if(m&1024&&s.last===f){base*=1.42;if(effect)effect.push([10,'阵基 ×1.42'])}
+ base+=face
+ if(m&32&&n){base+=n*5*r;if(effect)effect.push([5,'基数 +'+n*5*r])}
+ if(m&2&&n){mul+=n;if(effect)effect.push([1,'倍率 +'+n])}
+ if(m&8&&s.hands===1){base*=1.2;if(effect)effect.push([3,'基数 ×1.2'])}
+ mul*=D.boost**n
+ if(m&2048&&mul>base/25){base+=5*r;if(effect)effect.push([11,'基数 +'+5*r])}
+ if(m&256&&n){base+=4*r;if(effect)effect.push([8,'雷基 +'+4*r])}
+ if(s.boss===2)mul=Math.min(10,mul)
+ if(s.boss===5){base=Math.floor(base*.5);mul*=2}
+ if(!t.qty){base=0;mul=0}
+ let armor=!!(n>c[5]&&m&1&&!(s.spent&1)&&n<5)
+ let shields=c[5]+(+armor),risk=n===5?1:Math.min(1,Math.max(0,c[7]-shields)*D.risk[1]+Math.max(0,c[6]-Math.max(0,shields-c[7]))*D.risk[0])
+ let pearl=!!(risk&&n!==5&&!s.lock&&(m&512)&&!(s.spent&512)),locked=(s.lock||pearl)&&n!==5
+ if(pearl)risk=Math.max(.01,risk-.05)
+ let save=!!(n!==5&&risk&&(m&128)&&!(s.spent&128))
+ let raw=round(base*mul),points=round(raw*(locked&&!pearl?.95:1)),refund=round(raw*(n===5?.5:(locked?.45:0)+(save?(locked?.175:.35):0)))
+ if(out){
+  if(armor&&effect)effect.push([0,'抵消一雷'])
+  if(pearl&&effect)effect.push([9,'减险 5% · 锁仓 45%'])
+  if(out.fast){out.risk=risk;out.refund=refund;out.f=f;out.n=n;return points}
+  Object.assign(out,{base,mul,f,n,risk,points,refund,armor,save,pearl,locked,effect,ev:round(points*(1-risk)+refund*risk)})
+ }
+ return points
+}
+function selected(s,slots){let key=0;for(let j of slots)key+=digits[s.hand[j]];return pattern(key)}
+function preview(s,slots=s.sel){let o={};forecast(s,selected(s,slots),o);return o}
+function remove(s,slots){
+ for(let j of slots)s.hand[j]=-1
+ s.hand=s.hand.filter(c=>c>=0);s.sel=[];refill(s)
+}
+function discard(s,slots){
+ if(!s.drops||s.tutorial||!slots.length)return
+ s.drops--;s.stats[1]++;remove(s,slots)
+}
+function play(s,slots){
+ if(!slots.length)return
+ let o=preview(s,slots)
+ if(s.tutorial&&!(s.tutorial===1&&slots.length===2&&o.f===1&&s.hand[slots[0]]===0||s.tutorial===2&&slots.length===3&&o.f===2&&s.hand[slots[0]]===1||s.tutorial===3&&o.n)){s.notice='请按提示选牌，可点击已选牌取消';return}
+ if(s.tutorial)s.tutorial=s.tutorial===3?0:s.tutorial+1
+ o.bust=random(s,10000)<round(o.risk*10000)
+ o.got=o.bust?o.refund:o.points;o.old=s.score;o.faces=slots.map(j=>s.hand[j])
+ s.hands--;s.stats[0]++;s.score+=o.got;s.last=o.f;s.stored=0;s.lock=false
+ if(o.armor)s.spent|=1
+ if(o.pearl)s.spent|=512
+ if(o.bust){
+  s.debt=1;s.stats[3]++
+  if(o.save){s.spent|=128;o.effect.push([7,'救回部分分数'])}
+  if(s.mask&256){s.stored=o.mul*.2;o.effect.push([8,'下手 +'+s.stored.toFixed(1)+' 倍'])}
+ }else if(!o.n&&o.got&&s.mask&64&&s.gate&&!(s.spent&64)){s.spent|=64;s.coins++;o.effect.push([6,'灵石 +1'])}
+ if(!o.bust&&s.ante>=6)s.charge+=o.mul; s.peak=Math.max(s.peak,o.mul);s.fig=o
+ remove(s,slots)
+ if(s.score>=s.goal)won(s)
+ else if(!s.hands||!s.hand.length)s.phase='lose'
+ return o
+}
+function won(s){
+ let interest=Math.min(D.cap,Math.floor(s.coins/D.interest)),award=round(D.stone[s.gate]*(s.boss===1?1.5:s.boss===7?2:1))
+ s.reward=[award,s.hands,interest,s.bonus];s.coins+=award+s.hands+interest+s.bonus;s.bonus=0
+ if(s.gate===2)s.best=s.ante+1
+ if(s.ante===7&&s.gate===2){
+  s.phase='storm';s.direct=s.score;s.quota=Math.min(D.ascend.limit,Math.floor(s.charge/D.ascend.cost));s.used=0
+  return
+ }
+ shop(s)
+}
+function shop(s){s.phase='shop';s.fee=1;s.detail=-1;stock(s)}
+function stock(s){
+ let pool=[]
+ for(let i=0;i<12;i++)if(!s.relics.includes(i))for(let j=0;j<D.weights[D.relics[i][2]];j++)pool.push(i)
+ let a=pool[random(s,pool.length)];pool=pool.filter(i=>i!==a)
+ s.offer=[a,pool[random(s,pool.length)],random(s,8),0,1,2,3,random(s,5),random(s,5),7,7]
+}
+function cost(s,i){
+ if(i>=11)return -Math.floor(D.relics[s.relics[i-11]][3]/2)
+ if(i<2)return Math.ceil(D.relics[s.offer[i]][3]*(s.half?.5:1))
+ return D.prices[i-2]
+}
+function buy(s,i){
+ if(s.phase!=='shop')return false
+ if(i>=11){if(i-11>=s.relics.length)return false;s.coins-=cost(s,i);s.relics.splice(i-11,1);return true}
+ let id=s.offer[i];if(id<0)return false
+ let price=cost(s,i)
+ if(price>s.coins||i<2&&id!==6&&s.relics.length-Number(s.relics.includes(6))>=D.slots||i>=3&&i<=6&&s.tools.length>=D.belt||i>=9&&!s.deck[7])return false
+ s.coins-=price
+ if(i<2){s.relics.push(id);if(s.half)s.half--}
+ else if(i===2)s.lv[id]++
+ else if(i<7)s.tools.push(id)
+ else if(i===7)s.values[id]+=D.upgrade
+ else if(i===8)s.deck[id]++
+ else {s.deck[7]--;if(i===10)s.deck[6]++}
+ s.offer[i]=-1;return true
+}
+function refresh(s){
+ if(s.free)s.free--
+ else if(s.coins>=s.fee)s.coins-=s.fee++
+ else return false
+ stock(s);return true
+}
+function tool(s,i){
+ if(i>=s.tools.length||s.tutorial)return
+ let t=s.tools[i]
+ if(t===0)s.see=5
+ if(t===1){let j=s.hand.indexOf(7);if(j<0)j=s.hand.indexOf(6);if(j<0)return;remove(s,[j])}
+ if(t===2){s.bag.push(...s.hand);s.hand=[];s.sel=[];shuffle(s,s.bag);refill(s)}
+ if(t===3){if(s.lock)return;s.lock=true}
+ s.tools.splice(i,1)
+}
+function storm(s,pull){
+ let a=D.ascend
+ if(!pull||!s.bag.length||s.used===s.quota){s.verdict=s.used?'stop':'direct';s.score=round(s.direct*a.stop[s.used])}
+ else{
+  s.used++;s.last=s.bag.pop()
+  if(s.last>=6){s.verdict='rise';s.score=round(s.direct*a.prize)}
+  else if(s.used>=s.quota||!s.bag.length){s.verdict='miss';s.score=round(s.direct*a.fail)}
+  else return
+ }
+ s.phase='win'
+}
+function update(s,cmd,i=0){
+ s.notice=''
+ if(s.phase==='map'){if(cmd==='bypass')s.tutorial=0;if(cmd==='deal')deal(s);if(cmd==='skip')skip(s)}
+ else if(s.phase==='play'){
+  if(cmd==='select'&&i>=0&&i<s.hand.length){let k=s.sel.indexOf(i);if(k>=0)s.sel.splice(k,1);else if(s.sel.length<5)s.sel.push(i)}
+  if(cmd==='clear')s.sel=[]
+  if(cmd==='play')play(s,s.sel)
+  if(cmd==='discard')discard(s,s.sel)
+  if(cmd==='tool')tool(s,i)
+ }else if(s.phase==='shop'){
+  if(cmd==='show')s.detail=i
+  if(cmd==='buy'&&s.detail>=0){s.notice=buy(s,s.detail)?'交易完成':'灵石不足、栏位已满或无可炼之雷';s.detail=-1}
+  if(cmd==='refresh'){s.detail=-1;if(!refresh(s))s.notice='灵石不足'}
+  if(cmd==='next')advance(s)
+ }else if(s.phase==='storm')storm(s,cmd==='pull')
+ else if(s.phase==='win'&&cmd==='endless'){s.endless=true;s.verdict='';shop(s)}
+ if(['play','discard','skip','buy','refresh','deal','pull','stop','tool','next','endless'].includes(cmd))s.log.push([s.ante+1,s.gate,cmd,s.score,s.coins,s.hands,s.drops,cmd==='play'?s.fig:null])
+ if(s.log.length>100)s.log.shift()
+ return view(s)
+}
+function view(s){
+ s.out=s.sel.length?preview(s):null
+ s.prices=s.offer.map((v,i)=>v<0?0:cost(s,i))
+ return s
+}
+return {make,plan,advance,skip,deal,discard,play,shop,stock,refresh,buy,tool,cost,preview,forecast,selected,pattern,digits,storm,update,view}
+}
