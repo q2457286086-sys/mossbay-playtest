@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101519">
+<meta name="description" content="《渡劫》试玩、实机短片与逐帧回放。凑出一个对子，让一道雷为你翻倍。">
+<title>渡劫 · 试阵手卷</title><link rel="icon" href="../index.icon.png">
+<link rel="stylesheet" href="ink.css">
+</head><body>
+<header><div class="wrap bar"><a href="../" class="word" aria-label="打开渡劫">渡劫<span>试</span></a><nav><a href="#try">试阵</a><a href="#show">逐帧</a><a href="#view">图册</a><a href="#test">数据</a></nav><a class="enter" href="../">开始渡劫 ↗</a></div></header>
+<main>
+<section class="wrap top" aria-labelledby="welcome">
+<div><div class="eyebrow">八劫问道　/　1.2.0</div>
+<h1 id="welcome">先凑一对。<br>再借一道<em>雷</em>。</h1>
+<p>左上角的数字用来组阵，牌底的分数加进阵里。多带一张雷，倍率就翻倍。手里有盾，便能替你挡一次风险。</p>
+<div class="go"><a class="cta" href="../">开始渡劫</a><a class="minor" href="../?trial=combo">直接试连招 →</a></div>
+<small>简体中文　·　单人　·　建议横屏与耳机</small></div>
+<figure><video controls playsinline preload="none" poster="shots/07-protect.jpg" src="DuJie.mp4" aria-label="渡劫实机短片，含声音和闪光"></video>
+<figcaption><span>实机短片　·　有声，无对白</span><a href="DuJie.mp4" download>下载短片 ↓</a></figcaption></figure>
+</section>
+<section id="try" class="wrap">
+<div class="label"><h2><i>壹</i>挑一幕试试</h2><small>独立试阵，保留你的常规局和每日进度</small></div>
+<div class="doors">
+<a href="../?trial=intro"><img width="640" height="360" src="shots/01-pair.jpg" alt="两张露已选中"><h3>第一手 <b>↗</b></h3><p>点两张 1，打出 36 分。再凑三张 2，最后自己决定要不要带雷。</p></a>
+<a href="../?trial=combo"><img width="640" height="360" src="shots/08-charm.jpg" alt="三才阵法触发法宝"><h3>一手驭雷 <b>↗</b></h3><p>五张已选好。点「打出」听琴音一层层抬高。也能先撤下盾，看爆率怎么变。</p></a>
+<a href="../?trial=shop"><img width="640" height="360" src="shots/03-shop.jpg" alt="红熊猫掌柜阿栗的云中坊"><h3>逛逛商店 <b>↗</b></h3><p>带 13 灵石进云中坊。先看效果和余款，再确认购买。点掌柜阿栗听听建议。</p></a>
+</div>
+<div class="extra"><a href="../?trial=reverse">解残局　·　倒流</a><a href="../?trial=thunder">五雷阵　·　必爆保半</a><a href="../?trial=rise">引雷飞升　·　第二引命中</a><a href="../?trial=endless">无尽　·　第九劫</a></div>
+</section>
+<section class="wrap" id="show">
+<div class="label"><h2><i>贰</i>一手牌，慢慢看</h2><small>游戏内计时　·　1× 演出　·　可用左右键逐帧</small></div>
+<div class="study">
+<div class="flip"><div id="takes" class="row" aria-label="切换回放"></div>
+<figure id="screen"><img width="1280" height="720" src="frames/combo-1600.jpg" alt="逐牌计分回放" id="still"><output id="time">1600 ms</output></figure>
+<div class="transport"><button id="play">播放</button><button id="prev" aria-label="上一帧">‹</button><input aria-label="选择帧" id="slider" type="range" min="0" max="14" value="8"><button id="next" aria-label="下一帧">›</button><span id="counter"></span></div>
+<div id="thumbs"></div></div>
+<aside id="clue"><span id="period">计分</span><h3 id="chapter">三才 · 引雷入阵</h3><p id="why"></p><div id="formula"></div><a id="launch" href="../?trial=combo">去试这一手 ↗</a></aside>
+</div>
+<div class="sound"><div><h3>听听落下的这一招</h3><p>单独试听游戏音色。实战中琴音会随出牌顺序升高，爆雷时中断。可在游戏设置里分开调节配乐和音效。</p></div><div><div class="row" id="sounds"></div><audio id="sample" preload="none" controls aria-label="试听音效"></audio></div></div>
+</section>
+<section class="wrap" id="view">
+<div class="label"><h2><i>叁</i>山间行记</h2><small>游戏内截图　·　1920 × 1080　·　点图放大</small></div>
+<div id="scenes"></div>
+<div class="gallery"><a href="shots/04-road.jpg" data-group="三关与商店"><img src="shots/04-road.jpg" alt="选关 · 晨光山道" loading="lazy" width="1920" height="1080"><span>选关 · 晨光山道</span></a><a href="shots/01-pair.jpg" data-group="三关与商店"><img src="shots/01-pair.jpg" alt="小劫 · 青湖月色" loading="lazy" width="1920" height="1080"><span>小劫 · 青湖月色</span></a><a href="shots/05-snow.jpg" data-group="三关与商店"><img src="shots/05-snow.jpg" alt="大劫 · 雪夜灯楼" loading="lazy" width="1920" height="1080"><span>大劫 · 雪夜灯楼</span></a><a href="shots/06-dragon.jpg" data-group="三关与商店"><img src="shots/06-dragon.jpg" alt="劫主 · 赤日云龙" loading="lazy" width="1920" height="1080"><span>劫主 · 赤日云龙</span></a><a href="shots/03-shop.jpg" data-group="三关与商店"><img src="shots/03-shop.jpg" alt="云中坊 · 法宝与阵图" loading="lazy" width="1920" height="1080"><span>云中坊 · 法宝与阵图</span></a><a href="shots/price.jpg" data-group="三关与商店"><img src="shots/price.jpg" alt="确认购买 · 核对余款" loading="lazy" width="1920" height="1080"><span>确认购买 · 核对余款</span></a><a href="shots/wares.jpg" data-group="三关与商店"><img src="shots/wares.jpg" alt="一次性符箓" loading="lazy" width="1920" height="1080"><span>一次性符箓</span></a><a href="shots/forge.jpg" data-group="三关与商店"><img src="shots/forge.jpg" alt="炼牌 · 升阶与改雷" loading="lazy" width="1920" height="1080"><span>炼牌 · 升阶与改雷</span></a><a href="shots/sign.jpg" data-group="三关与商店"><img src="shots/sign.jpg" alt="跳过大劫 · 收下符签" loading="lazy" width="1920" height="1080"><span>跳过大劫 · 收下符签</span></a><a href="shots/title.jpg" data-group="如何上手"><img src="shots/title.jpg" alt="山门" loading="lazy" width="1920" height="1080"><span>山门</span></a><a href="shots/first.jpg" data-group="如何上手"><img src="shots/first.jpg" alt="第一步 · 配对子" loading="lazy" width="1920" height="1080"><span>第一步 · 配对子</span></a><a href="shots/triple.jpg" data-group="如何上手"><img src="shots/triple.jpg" alt="第二步 · 找三张" loading="lazy" width="1920" height="1080"><span>第二步 · 找三张</span></a><a href="shots/risk.jpg" data-group="如何上手"><img src="shots/risk.jpg" alt="第三步 · 看风险" loading="lazy" width="1920" height="1080"><span>第三步 · 看风险</span></a><a href="shots/guide.jpg" data-group="如何上手"><img src="shots/guide.jpg" alt="图鉴 · 八种阵法" loading="lazy" width="1920" height="1080"><span>图鉴 · 八种阵法</span></a><a href="shots/settings.jpg" data-group="如何上手"><img src="shots/settings.jpg" alt="设置 · 音量与演出速度" loading="lazy" width="1920" height="1080"><span>设置 · 音量与演出速度</span></a><a href="shots/07-protect.jpg" data-group="牌与法宝"><img src="shots/07-protect.jpg" alt="三张露、盾和雷" loading="lazy" width="1920" height="1080"><span>三张露、盾和雷</span></a><a href="shots/formula.jpg" data-group="牌与法宝"><img src="shots/formula.jpg" alt="逐项推演" loading="lazy" width="1920" height="1080"><span>逐项推演</span></a><a href="shots/08-charm.jpg" data-group="牌与法宝"><img src="shots/08-charm.jpg" alt="紫电葫芦 · 倍率增加" loading="lazy" width="1920" height="1080"><span>紫电葫芦 · 倍率增加</span></a><a href="shots/09-impact.jpg" data-group="牌与法宝"><img src="shots/09-impact.jpg" alt="雷光落下 · 实收 606" loading="lazy" width="1920" height="1080"><span>雷光落下 · 实收 606</span></a><a href="shots/02-score.jpg" data-group="牌与法宝"><img src="shots/02-score.jpg" alt="一对 · 36 分入账" loading="lazy" width="1920" height="1080"><span>一对 · 36 分入账</span></a><a href="shots/reverse.jpg" data-group="牌与法宝"><img src="shots/reverse.jpg" alt="残局 · 倒流下的首盾" loading="lazy" width="1920" height="1080"><span>残局 · 倒流下的首盾</span></a><a href="shots/10-storm.jpg" data-group="终局"><img src="shots/10-storm.jpg" alt="五雷阵 · 爆雷" loading="lazy" width="1920" height="1080"><span>五雷阵 · 爆雷</span></a><a href="shots/refund.jpg" data-group="终局"><img src="shots/refund.jpg" alt="必爆保半 · 1,600 分" loading="lazy" width="1920" height="1080"><span>必爆保半 · 1,600 分</span></a><a href="shots/11-ritual.jpg" data-group="终局"><img src="shots/11-ritual.jpg" alt="三引 · 看袋中余雷" loading="lazy" width="1920" height="1080"><span>三引 · 看袋中余雷</span></a><a href="shots/12-rise.jpg" data-group="终局"><img src="shots/12-rise.jpg" alt="飞升 · 雷柱" loading="lazy" width="1920" height="1080"><span>飞升 · 雷柱</span></a><a href="shots/victory.jpg" data-group="终局"><img src="shots/victory.jpg" alt="飞升结算" loading="lazy" width="1920" height="1080"><span>飞升结算</span></a><a href="shots/endless.jpg" data-group="终局"><img src="shots/endless.jpg" alt="第九劫 · 无尽" loading="lazy" width="1920" height="1080"><span>第九劫 · 无尽</span></a></div>
+<details><summary>商店宣传图</summary><p>图像为备选宣传素材。点图可取原文件。</p><div class="marks"><a href="art/Header_920x430.png" download><img src="art/Header_920x430.png" loading="lazy" alt="横幅　920 × 430"><span>横幅　920 × 430</span></a><a href="art/Main_1232x706.png" download><img src="art/Main_1232x706.png" loading="lazy" alt="主胶囊　1232 × 706"><span>主胶囊　1232 × 706</span></a><a href="art/Mini_616x353.png" download><img src="art/Mini_616x353.png" loading="lazy" alt="卡牌备选　616 × 353"><span>卡牌备选　616 × 353</span></a><a href="art/Small_462x174.png" download><img src="art/Small_462x174.png" loading="lazy" alt="小胶囊　462 × 174"><span>小胶囊　462 × 174</span></a><a href="art/Vertical_748x896.png" download><img src="art/Vertical_748x896.png" loading="lazy" alt="竖版　748 × 896"><span>竖版　748 × 896</span></a><a href="art/Wide_1232x462.png" download><img src="art/Wide_1232x462.png" loading="lazy" alt="横版备选　1232 × 462"><span>横版备选　1232 × 462</span></a></div></details>
+</section>
+<section id="test" class="wrap">
+<div class="label"><h2><i>肆</i>实测和复现</h2><a class="enter" href="simulation.zip" download>下载逐局数据与脚本 ↓</a></div>
+<div class="two"><div><h3>正式版走查</h3>
+<p>从未登录的浏览器进入，第一手 36 分后关页，续局再打 144 分和 60 分。过关后买阵图花 3 灵石，余款从 11 变成 8，离店进入大劫。</p>
+<p>连招试阵实收 606 分，盾挡掉一张雷的爆率。五雷阵试阵按 3,200 分保半。引雷试阵第二引飞升，由 100,000 分变成 139,000 分，随后进入第九劫。</p>
+<p>Windows x64 包在 Wine 图形兼容环境走查，使用虚拟音频。未在原生 Windows 机器上确认性能或实听，也未提交 Steam 审核。</p>
+</div>
+<div><h3>六种策略，各 10,000 局</h3><p>同一组种子 1,220,000 至 1,229,999。凡心档，关掉固定教学手牌。打过第八劫劫主即计为通关。</p>
+<div class="grid"><table><thead><tr><th>打法</th><th>通过局数</th><th>通关率</th><th>带雷手占比</th></tr></thead><tbody><tr><td>期望选牌</td><td>5,720</td><td>57.20%</td><td>30.53%</td></tr><tr><td>只追高分</td><td>2,546</td><td>25.46%</td><td>57.78%</td></tr><tr><td>不用弃牌</td><td>205</td><td>2.05%</td><td>48.34%</td></tr><tr><td>全程无雷</td><td>3,599</td><td>35.99%</td><td>0.00%</td></tr><tr><td>偏爱带雷</td><td>5,820</td><td>58.20%</td><td>39.17%</td></tr><tr><td>择机跳关</td><td>5,620</td><td>56.20%</td><td>30.36%</td></tr></tbody></table></div>
+<p>模拟衡量固定程序的表现。玩家学习速度、通关率和游玩时长需要另行实测。</p></div></div>
+<details><summary>单件法宝与劫主对照</summary>
+<div class="two"><div><h3>法宝</h3><p>固定第五劫劫主位置，逐件比较无异象时的通关率。贪狼星以多赚一枚灵石、可能多升一次泉来估算，受经济条件限制。</p>
+<div class="grid"><table><thead><tr><th>法宝</th><th>通关率</th><th>变化</th><th>95% 区间</th></tr></thead><tbody><tr><td>无所持法宝</td><td>33.95%</td><td>—</td><td>—</td></tr><tr><td>玄武甲</td><td>47.04%</td><td>+13.09</td><td>12.18 至 14.00</td></tr><tr><td>紫电葫芦</td><td>45.90%</td><td>+11.95</td><td>11.18 至 12.72</td></tr><tr><td>聚灵阵</td><td>40.14%</td><td>+6.19</td><td>5.02 至 7.36</td></tr><tr><td>爆灵符</td><td>43.28%</td><td>+9.33</td><td>8.70 至 9.96</td></tr><tr><td>窃天机</td><td>39.13%</td><td>+5.18</td><td>4.28 至 6.08</td></tr><tr><td>引雷针</td><td>45.54%</td><td>+11.59</td><td>10.83 至 12.35</td></tr><tr><td>贪狼星</td><td>39.31%</td><td>+5.36</td><td>4.62 至 6.10</td></tr><tr><td>逆天改命</td><td>47.69%</td><td>+13.74</td><td>12.78 至 14.70</td></tr><tr><td>噬雷</td><td>42.24%</td><td>+8.29</td><td>7.64 至 8.94</td></tr><tr><td>定风珠</td><td>37.74%</td><td>+3.79</td><td>2.96 至 4.62</td></tr><tr><td>连环诀</td><td>38.33%</td><td>+4.38</td><td>3.90 至 4.86</td></tr><tr><td>天平</td><td>36.93%</td><td>+2.98</td><td>2.53 至 3.43</td></tr></tbody></table></div></div>
+<div><h3>劫主</h3><p>同关固定持有五件法宝。每局先算带雷手占比，再对所有种子取平均。末列比较带雷率和无异象时相差多少。</p>
+<div class="grid"><table><thead><tr><th>规则</th><th>通关率</th><th>带雷率</th><th>带雷率变化</th></tr></thead><tbody><tr><td>无异象</td><td>66.82%</td><td>44.45%</td><td>—</td></tr><tr><td>枯海</td><td>41.35%</td><td>54.33%</td><td>+9.88</td></tr><tr><td>雷池</td><td>66.95%</td><td>59.76%</td><td>+15.31</td></tr><tr><td>封顶</td><td>23.65%</td><td>33.34%</td><td>-11.11</td></tr><tr><td>绝器</td><td>33.95%</td><td>23.49%</td><td>-20.96</td></tr><tr><td>速决</td><td>22.02%</td><td>53.40%</td><td>+8.95</td></tr><tr><td>倒流</td><td>61.75%</td><td>1.15%</td><td>-43.30</td></tr><tr><td>禁弃</td><td>47.26%</td><td>52.70%</td><td>+8.25</td></tr><tr><td>高天</td><td>37.37%</td><td>46.34%</td><td>+1.88</td></tr></tbody></table></div></div></div>
+<p>每项各 10,000 个相同种子。变化和置信区间均以百分点计，采用逐种子配对差的正态近似。单关结果依赖当时的面值、等级和装备，详见数据包内说明。</p>
+</details>
+<details><summary>版本、存档和测试边界</summary>
+<p>网页构建 <code>4386bcfa7972fc1d1baeebcdf058cd5cbe670daf</code>，资源包 <code>heaven-09f3458a4c.pck</code>。模拟器和数值表沿用上一版。共核对了 53,618 条对局操作，4,324 手对应 30,933 个计分步骤。连招在每秒固定推进 60 步的测试中，三档演出约需 2.83、1.42、0.72 秒，实际帧率取决于设备。</p>
+<p>网页使用本地浏览器存储。清除站点数据或结束隐私浏览可能丢失进度。首次发现同浏览器可读的 M8 常规局时可以选择复制，原存档保持不变。游戏包含闪光和震屏，可在设置中降低闪光、关闭震屏。</p>
+<p><a href="summary.json">统计明细 JSON</a>　<a href="SHA256SUMS" download>文件校验表</a>　<a href="../Godot.txt">引擎许可</a>　<a href="../Copyright.txt">组件声明</a>　<a href="../MaShanZheng.txt">书法字体</a>　<a href="../Noto.txt">正文字体</a>　<a href="../Mono.txt">数字字体</a></p>
+</details>
+</section></main>
+<footer class="wrap"><span>渡劫　·　八劫问道</span><a href="../">返回山门 ↗</a></footer>
+<dialog id="light"><div><button id="back" aria-label="上一张">‹</button><h3 id="caption"></h3><button id="advance" aria-label="下一张">›</button><a href="#" id="source" download>原图 ↓</a><button id="done" aria-label="关闭大图">×</button></div><img id="full" alt=""></dialog>
+<script src="page.js"></script></body></html>
